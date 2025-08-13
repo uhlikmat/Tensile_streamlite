@@ -1,13 +1,3 @@
-# Create Streamlit version of the app and package files for download
-import textwrap, os, zipfile, json, pathlib
-
-app_py = r'''# -*- coding: utf-8 -*-
-"""
-Streamlit app for visualizing the evolution of mechanical properties across a given process sequence.
-Original logic ported from a Tkinter+Matplotlib GUI.
-Author: (your name)
-"""
-
 import re
 import pandas as pd
 import numpy as np
@@ -97,7 +87,7 @@ H_ST_4	24	0,506	0,996	0,3124	0,8962	4	104,7556659	869,8430181	949,7475949	4,3552
 """
 
 def load_dataframe(raw: str) -> pd.DataFrame:
-    df = pd.read_csv(pd.io.common.StringIO(raw), sep="\\t")
+    df = pd.read_csv(pd.io.common.StringIO(raw), sep="\t")  # FIX: správný tabulátor
     for col in df.columns:
         if col != "Specimen":
             df[col] = df[col].astype(str).str.replace(",", ".", regex=False)
@@ -105,7 +95,7 @@ def load_dataframe(raw: str) -> pd.DataFrame:
     df = df[~df["Specimen"].isin(["Average", "St.deva"])].copy()
 
     def parse_parts(s):
-        m = re.match(r"^([A-H])_(L|LT|ST)_(\\d+)$", s)
+        m = re.match(r"^([A-H])_(L|LT|ST)_(\d+)$", s)  # FIX: \d+ (ne \\d+)
         return (m.group(1), m.group(2), int(m.group(3))) if m else (None, None, None)
 
     df[["Group", "Direction", "Index"]] = df["Specimen"].apply(lambda s: pd.Series(parse_parts(s)))
@@ -143,17 +133,11 @@ def plot_mean(ax, data, steps, metric, chosen_dirs):
         sub = data[data["Direction"] == direction]
         if sub.empty:
             continue
-        ag = (
-            sub.groupby("Group")[metric]
-            .agg(["mean", "std", "count"])
-            .reindex(steps)
-        )
+        ag = sub.groupby("Group")[metric].agg(["mean", "std", "count"]).reindex(steps)
         x = np.arange(len(steps))
-        ax.errorbar(
-            x, ag["mean"], yerr=ag["std"], marker="o",
-            label=direction, capsize=4, linewidth=2,
-            color=colors.get(direction)
-        )
+        ax.errorbar(x, ag["mean"], yerr=ag["std"], marker="o",
+                    label=direction, capsize=4, linewidth=2,
+                    color=colors.get(direction))
     ax.set_title(f"Trend of {metric} for process {'-'.join(steps)} (Mean ± SD)")
 
 def plot_rep(ax, data, steps, metric, chosen_dirs):
