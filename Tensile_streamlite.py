@@ -223,20 +223,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-'''
-
-requirements = """pandas
-numpy
-matplotlib
-streamlit
-"""
-
-readme = """# Mechanical Properties – Streamlit App
-
-This is a Streamlit port of your Tkinter GUI to make it shareable via a public URL (no login required for viewers).
-
-## Local run (optional)
-
-```bash
-pip install -r requirements.txt
-streamlit run app.py
